@@ -1,4 +1,6 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useAppearance } from "@/lib/useAppearance";
+import { Avatar } from "@/components/Appearance";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Menu, Search, ChevronDown, Lock, X, User, Settings as SettingsIcon, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +14,7 @@ export function AppShell() {
   const navigate = useNavigate();
   const { sidebarCollapsed, toggleSidebar, searchQuery, setSearchQuery, toasts, removeToast } = useUIStore();
   const { user } = useSettingsStore();
+  useAppearance(user.appearance);
   const credentials = useCredentialStore((s) => s.credentials);
   const notes = useNoteStore((s) => s.notes);
   const tasks = useTaskStore((s) => s.tasks);
@@ -101,8 +104,8 @@ export function AppShell() {
           </div>
 
           <div className="relative ml-auto" ref={userMenuRef}>
-            <button type="button" onClick={() => setUserMenuOpen((o) => !o)} className="flex items-center gap-2 sm:gap-2.5 px-1.5 sm:px-2 py-1.5 rounded-lg hover:bg-cova-surfaceHover transition-colors cursor-pointer" aria-haspopup="menu" aria-expanded={userMenuOpen} aria-label="Open user menu">
-              <div className="w-9 h-9 rounded-full bg-cova-primary/20 border border-cova-primary/40 flex items-center justify-center text-sm font-semibold text-cova-primary flex-shrink-0">{user.avatarInitial}</div>
+            <button type="button" onClick={() => setUserMenuOpen((o) => !o)} data-profile={location.pathname === "/profile"} className="data-[profile=true]:ring-2 data-[profile=true]:ring-cova-primary data-[profile=true]:bg-cova-surfaceHover flex items-center gap-2 sm:gap-2.5 px-1.5 sm:px-2 py-1.5 rounded-lg hover:bg-cova-surfaceHover transition-colors cursor-pointer" aria-haspopup="menu" aria-expanded={userMenuOpen} aria-label="Open user menu">
+              <Avatar index={user.appearance?.avatar} className="h-9 w-9 shrink-0 rounded-full" />
               <div className="hidden md:flex flex-col text-left max-w-[20vw]">
                 <span className="truncate text-sm font-medium text-cova-text leading-tight">{user.displayName}</span>
                 <span className="truncate text-xs text-cova-textMuted leading-tight">{user.email}</span>
@@ -116,7 +119,7 @@ export function AppShell() {
                   <p className="text-sm font-medium text-cova-text truncate">{user.displayName}</p>
                   <p className="text-xs text-cova-textMuted truncate">{user.email}</p>
                 </div>
-                <button type="button" role="menuitem" className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-cova-textSecondary hover:bg-cova-surfaceHover hover:text-cova-text transition-colors duration-fast w-full text-left" onClick={() => { setUserMenuOpen(false); navigate("/settings"); }}>
+                <button type="button" role="menuitem" className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-cova-textSecondary hover:bg-cova-surfaceHover hover:text-cova-text transition-colors duration-fast w-full text-left" onClick={() => { setUserMenuOpen(false); navigate("/profile"); }}>
                   <User className="w-4 h-4" /><span>Profile</span>
                 </button>
                 <button type="button" role="menuitem" className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-cova-textSecondary hover:bg-cova-surfaceHover hover:text-cova-text transition-colors duration-fast w-full text-left" onClick={() => { setUserMenuOpen(false); navigate("/settings"); }}>
