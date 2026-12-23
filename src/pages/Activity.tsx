@@ -155,7 +155,7 @@ export function Activity() {
                     <td className="whitespace-nowrap px-5 py-4 text-sm tabular-nums text-cova-textSecondary">{formatTimestamp(activity.timestamp)}</td>
                     <td className="px-5 py-4"><div className="flex items-center gap-2.5"><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${meta.tint} ${meta.color}`}><Icon size={15} /></span><span className="font-medium text-cova-text">{activity.title}</span></div></td>
                     <td className="max-w-[420px] px-5 py-4 text-sm text-cova-textSecondary"><span className="block truncate" title={activity.detail}>{activity.detail || "—"}</span></td>
-                    <td className="px-5 py-4"><span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${meta.tint} ${meta.color}`}>{meta.label}</span></td>
+                    <td className="px-5 py-4"><span className={`list-status inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${meta.tint} ${meta.color}`}>{meta.label}</span></td>
                   </tr>;
                 })}
               </tbody>
