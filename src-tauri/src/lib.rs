@@ -90,6 +90,14 @@ fn save_vault(
     service.save(payload.as_bytes()).map_err(|e| e.to_string())
 }
 
+/// Return the authenticated decrypted payload for the active session.
+#[tauri::command]
+fn load_vault(service: tauri::State<'_, Mutex<VaultService>>) -> Result<String, String> {
+    let service = service.lock().map_err(|e| e.to_string())?;
+    let payload = service.decrypted_payload().map_err(|e| e.to_string())?;
+    String::from_utf8(payload.to_vec()).map_err(|e| format!("vault payload is not valid UTF-8: {e}"))
+}
+
 /// Build and run the Tauri application.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -111,7 +119,8 @@ pub fn run() {
             unlock_vault,
             lock_vault,
             vault_status,
-            save_vault
+            save_vault,
+            load_vault
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");
