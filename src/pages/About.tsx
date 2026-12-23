@@ -45,15 +45,15 @@ function Community() {
   const [error, setError] = useState("");
   return <section aria-labelledby="community" className="mt-7">
     <h2 id="community" className="mb-4 text-sm font-semibold text-cova-textSecondary">Developer &amp; Community</h2>
-    <div className="grid gap-4 min-[1160px]:grid-cols-3">
+    <div className="flex flex-wrap gap-3">
       {contacts.map(({ title, destination, address, action }) => {
-        const style = "flex min-w-0 items-start gap-3 rounded-2xl border border-cova-border bg-cova-surface p-4";
+        const style = "flex min-w-0 flex-1 basis-64 items-start gap-3 rounded-xl border border-cova-border bg-cova-surface p-4";
         const content = <>
-          <ServiceMark name={title} website="" className="h-10 w-10"/>
-          <span className="min-w-0">
+          <ServiceMark name={title} website="" className={title === "GitHub" ? "h-10 w-10 !bg-slate-900" : "h-10 w-10"}/>
+          <span className="flex min-w-0 flex-col self-stretch">
             <span className="block text-sm font-semibold">{title}</span>
             <span className="mt-1 block text-xs text-cova-textSecondary [overflow-wrap:anywhere]">{address}</span>
-            {action && <span className="mt-2 flex items-center gap-1 text-xs font-medium text-cova-accent">{action}<ArrowRight size={14}/></span>}
+            {action && <span className="mt-auto flex items-center gap-1 pt-2 text-xs font-medium text-cova-accent">{action}<ArrowRight size={14}/></span>}
           </span>
         </>;
         if (!destination) return <div key={title} className={style}>{content}</div>;
@@ -73,8 +73,8 @@ function Community() {
 }
 
 export function About() {
-  return <section className="mx-auto w-full max-w-[1160px] px-[5%] py-5">
-    <div className="mx-auto max-w-[720px] space-y-4 xl:w-[68%]">
+  return <section className="mx-auto w-full max-w-[1160px] px-4 py-5 sm:px-6 xl:px-10">
+    <div className="mx-auto max-w-[720px] space-y-4">
       <header className="border-b border-cova-border pb-5 text-center">
         <img src="/brand/CovaLogo.png" alt="Cova Vault logo" className="mx-auto h-14 w-auto select-none" draggable={false}/>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">About Cova Vault</h1>
