@@ -1,0 +1,93 @@
+@font-face {
+  font-family: "Inter";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Code";
+  src: url("@fontsource-variable/fira-code/files/fira-code-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roboto";
+  src: url("@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.profile-avatar {
+  display: block;
+  background: #202536 url("/profile-sprite.jpeg") no-repeat;
+  background-size: 2080% auto;
+}
+html[data-theme] {
+  --ui-primaryHover: var(--ui-primary);
+  --ui-violet: var(--ui-primary);
+  --ui-inputFocus: var(--ui-primary);
+  --cova-primary: rgb(var(--ui-primary));
+}
+html[data-theme] .sidebar-item-active { background: rgb(var(--ui-primary)); }
+html[data-theme] .btn-primary:hover { filter: brightness(1.1); }
+html[data-theme] :is(.text-cova-primary, .text-cova-accent) {
+  color: color-mix(in srgb, rgb(var(--ui-primary)), white 48%);
+}
+html[data-theme=light] {
+  color-scheme: light;
+  --ui-bg: 244 246 251;
+  --ui-surface: 255 255 255;
+  --ui-surfaceHover: 234 238 247;
+  --ui-elevated: var(--ui-surfaceHover);
+  --ui-border: 211 217 230;
+  --ui-borderStrong: 174 183 201;
+  --ui-text: 22 27 42;
+  --ui-textSecondary: 52 63 84;
+  --ui-textMuted: 81 93 116;
+  --ui-faint: var(--ui-textMuted);
+  --ui-muted: var(--ui-textMuted);
+  --ui-input: 248 250 254;
+  --ui-inputBorder: var(--ui-borderStrong);
+  --ui-modal: var(--ui-surface);
+  --ui-sidebar: var(--ui-surface);
+  --ui-sidebarBorder: var(--ui-border);
+  --ui-primaryLight: 237 237 251;
+  --ui-success: 4 120 87;
+  --ui-successLight: 217 251 239;
+  --ui-danger: 185 28 28;
+  --ui-dangerLight: 254 226 226;
+  --ui-warning: 146 64 14;
+}
+html[data-theme=light] :is(.text-cova-primary, .text-cova-accent) { color: rgb(var(--ui-primary)); }
+html[data-contrast=true] {
+  --ui-textMuted: var(--ui-text, 255 255 255);
+  --ui-textSecondary: var(--ui-text, 255 255 255);
+}
+html[data-badges=false] .list-status {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.profile-password::-ms-reveal { display: none; }
+.profile-choice {
+  border: 1px solid rgb(var(--ui-borderStrong, 56 62 83));
+  border-radius: 9px;
+  transition: background-color 150ms;
+}
+.profile-choice:hover { background-color: rgb(var(--ui-primary) / .08); }
+.profile-choice[aria-pressed=true] {
+  border-color: rgb(var(--ui-primary));
+  box-shadow: inset 0 0 0 1px rgb(var(--ui-primary));
+  background-color: rgb(var(--ui-primary) / .12);
+}
+.profile-layout { container-type: inline-size; }
+@container (min-width: 55rem) {
+  .profile-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
