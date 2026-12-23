@@ -1,0 +1,4 @@
+﻿import { create } from "zustand";
+export type Note = { id: string; title: string; content: string; folderId?: string; favorite: boolean; createdAt: string; updatedAt: string };
+type State = { notes: Note[]; addNote: (item: Pick<Note, "title" | "content" | "folderId">) => string; updateNote: (id: string, item: Partial<Note>) => void; removeNote: (id: string) => void };
+export const useNoteStore = create<State>((set) => ({ notes: [], addNote: (item) => { const now = new Date().toISOString(); const id = crypto.randomUUID(); set((s) => ({ notes: [...s.notes, { ...item, id, favorite: false, createdAt: now, updatedAt: now }] })); return id; }, updateNote: (id, item) => set((s) => ({ notes: s.notes.map((n) => n.id === id ? { ...n, ...item, updatedAt: new Date().toISOString() } : n) })), removeNote: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })) }));
