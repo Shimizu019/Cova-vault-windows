@@ -26,6 +26,29 @@ pub mod crypto;
 /// Persistent vault storage layer (create, unlock, lock, save).
 pub mod storage;
 
+#[tauri::command]
+fn open_community_link(destination: &str) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        use windows::core::w;
+        use windows::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+
+        let url = match destination {
+            "repository" => w!("https://github.com/Shimizu019/Cova-vault-windows"),
+            "email" => w!("mailto:benjugarcai01@gmail.com"),
+            _ => return Err("Unknown community link".into()),
+        };
+        // SAFETY: Only static, null-terminated destinations can reach the Windows shell.
+        let result = unsafe { ShellExecuteW(None, w!("open"), url, None, None, SW_SHOWNORMAL) };
+        if result.0 as isize > 32 {
+            return Ok(());
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = destination;
+    Err("Unable to open this link".into())
+}
+
 /// Resolve the application-local vault directory.
 ///
 /// Uses Tauri's `BaseDirectory::DataLocal` so the vault is stored in the
@@ -87,7 +110,9 @@ fn save_vault(
     service: tauri::State<'_, Mutex<VaultService>>,
 ) -> Result<(), String> {
     let mut service = service.lock().map_err(|e| e.to_string())?;
-    service.save(payload.as_bytes()).map_err(|e| e.to_string())
+    service.save(payload.as_bytes()).map_err(|e| e.to_string())?;
+    storage::backup::check(&mut service, true);
+    Ok(())
 }
 
 /// Tauri command: check whether the vault still uses the default password.
@@ -139,6 +164,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(generate_handler![
+            open_community_link,
+            storage::backup::choose_backup_path,
+            storage::backup::manage_backups,
             create_vault,
             unlock_vault,
             lock_vault,
