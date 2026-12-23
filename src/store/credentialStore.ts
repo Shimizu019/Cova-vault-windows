@@ -1,0 +1,5 @@
+﻿import { create } from "zustand";
+
+export type Credential = { id: string; name: string; username: string; password: string; website: string; folderId?: string; favorite: boolean; createdAt: string; updatedAt: string };
+type State = { credentials: Credential[]; addCredential: (item: Omit<Credential, "id" | "createdAt" | "updatedAt">) => string; updateCredential: (id: string, item: Partial<Credential>) => void; removeCredential: (id: string) => void };
+export const useCredentialStore = create<State>((set) => ({ credentials: [], addCredential: (item) => { const now = new Date().toISOString(); const id = crypto.randomUUID(); set((s) => ({ credentials: [...s.credentials, { ...item, id, createdAt: now, updatedAt: now }] })); return id; }, updateCredential: (id, item) => set((s) => ({ credentials: s.credentials.map((c) => c.id === id ? { ...c, ...item, updatedAt: new Date().toISOString() } : c) })), removeCredential: (id) => set((s) => ({ credentials: s.credentials.filter((c) => c.id !== id) })) }));
