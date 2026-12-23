@@ -44,6 +44,12 @@ use crate::crypto::{
 mod crash_safe;
 pub use crash_safe::crash_safe_replace;
 
+/// The built-in first-run vault password.
+///
+/// New vaults created with this password get the unlock-screen hint; once the
+/// user changes it the hint is permanently hidden for that vault.
+pub const DEFAULT_PASSWORD: &str = "PASSWORD";
+
 /// Errors produced by the storage layer.
 ///
 /// Storage errors wrap underlying IO and crypto errors and add vault-lifecycle
@@ -251,6 +257,8 @@ impl VaultService {
         let verifier = kdf::compute_verifier(&keys.verifier);
 
         let meta = VaultMeta::new(params, &*salt, &verifier);
+        let mut meta = meta;
+        meta.is_default_password = password == DEFAULT_PASSWORD;
         let meta_bytes = serde_json::to_vec_pretty(&meta)?;
 
         // Encrypt an initial empty vault payload.
@@ -344,6 +352,68 @@ impl VaultService {
         }
 
         Ok(())
+    }
+
+    /// Change the vault password, re-encrypting the payload with fresh key material.
+    ///
+    /// The vault must be unlocked. The old password is verified before any
+    /// write happens, so a wrong old password leaves the vault untouched. On
+    /// success the payload is unchanged but the metadata now records a new salt
+    /// and marks the password as changed (hiding the default-password hint).
+    pub fn change_password(&mut self, old: &str, new: &str) -> Result<(), StorageError> {
+        if new.is_empty() || new.len() > kdf::MAX_PASSWORD_LEN {
+            return Err(StorageError::InvalidPassword);
+        }
+
+        // Verify the current password and derive new key material, borrowing the
+        // session only inside this block so the self-write calls below are
+        // free to borrow `self` again.
+        let (new_meta, envelope_bytes, new_meta_bytes, new_key) = {
+            let session = self.session.as_mut().ok_or(StorageError::VaultLocked)?;
+
+            let salt = session.vault_meta.salt_bytes()?;
+            let expected_verifier = session.vault_meta.password_verifier_bytes()?;
+            session.vault_meta.kdf_params.validate()?;
+            let password_ok = kdf::verify_password(
+                old,
+                &salt,
+                &session.vault_meta.kdf_params,
+                &expected_verifier,
+            )?;
+            if !password_ok {
+                return Err(StorageError::InvalidPassword);
+            }
+
+            let new_salt = kdf::generate_salt()?;
+            let keys = kdf::derive_keys(new, &*new_salt, &session.vault_meta.kdf_params)?;
+            let verifier = kdf::compute_verifier(&keys.verifier);
+            let new_meta = VaultMeta::new(session.vault_meta.kdf_params, &*new_salt, &verifier);
+            let new_meta_bytes = serde_json::to_vec_pretty(&new_meta)?;
+            let envelope =
+                cipher::seal(&keys.encryption, &new_meta_bytes, session.decrypted_payload.as_slice())?;
+
+            (new_meta, envelope.to_bytes(), new_meta_bytes, keys.encryption.clone())
+        };
+
+        // Persist data first, then metadata, matching the create() ordering.
+        self.write_data_atomic(&envelope_bytes)?;
+        self.write_metadata_atomic(&new_meta_bytes)?;
+
+        // Adopt the new keys and metadata so subsequent saves stay consistent.
+        let session = self.session.as_mut().ok_or(StorageError::VaultLocked)?;
+        session.encryption_key = new_key;
+        session.vault_meta = new_meta;
+
+        Ok(())
+    }
+
+    /// Report whether the vault still uses the built-in default password.
+    ///
+    /// Reads the (non-secret) metadata only and does not require the vault to
+    /// be unlocked, so the unlock screen can show the default-password hint.
+    pub fn password_is_default(&self) -> Result<bool, StorageError> {
+        let meta = self.read_metadata_file()?;
+        Ok(meta.is_default_password)
     }
 
     /// Return the currently decrypted vault payload, or `VaultLocked` if the
