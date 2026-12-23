@@ -1,4 +1,5 @@
-﻿import { Navigate, Route, Routes } from "react-router-dom";
+import { Profile } from "@/pages/Profile";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { Dashboard } from "@/pages/Dashboard";
 import { Credentials } from "@/pages/Credentials";
@@ -35,6 +36,7 @@ export function AppRoutes() {
         <Route path="/schedule" element={<Schedule />} />
         <Route path="/generator" element={<Generator />} />
         <Route path="/activity" element={<Activity />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
