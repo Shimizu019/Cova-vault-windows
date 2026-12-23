@@ -59,6 +59,16 @@ export async function lockVault(): Promise<VaultResult> {
   return invoke('lock_vault');
 }
 
+/** Change the vault password (re-encrypts the vault with the new password). */
+export async function changePassword(oldPassword: string, newPassword: string): Promise<VaultResult> {
+  return invoke('change_password', { oldPassword, newPassword });
+}
+
+/** Check whether the vault still uses the built-in default password. */
+export async function getVaultPasswordStatus(): Promise<VaultResult<boolean>> {
+  return invoke<boolean>('vault_password_is_default');
+}
+
 /** Check the current vault status on disk. */
 export async function getVaultStatus(): Promise<VaultResult<VaultStatus>> {
   // The backend returns a Debug representation like "Locked", "Absent", "Incomplete"
