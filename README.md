@@ -1,5 +1,11 @@
 # Cova Vault — Windows
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Shimizu019/Cova-vault-windows/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Shimizu019/Cova-vault-windows?style=social)](https://github.com/Shimizu019/Cova-vault-windows/stargazers)
+[![GitHub forks](https://img.shields.io/github/forwards/Shimizu019/Cova-vault-windows?style=social)](https://github.com/Shimizu019/Cova-vault-windows/forks)
+[![GitHub issues](https://img.shields.io/github/issues/Shimizu019/Cova-vault-windows)](https://github.com/Shimizu019/Cova-vault-windows/issues)
+[![GitHub pull requests](https://img.shields.io/github/pulls/Shimizu019/Cova-vault-windows)](https://github.com/Shimizu019/Cova-vault/pulls)
+
 A local-first password vault for Windows, built with **Tauri 2**, **React 19**,
 **TypeScript**, **Vite**, and **Tailwind CSS v3**.
 
@@ -7,6 +13,9 @@ A local-first password vault for Windows, built with **Tauri 2**, **React 19**,
 > This repository currently contains the branded desktop shell and its NSIS
 > installer. Authentication, encryption, persistence, and all vault features are
 > intentionally **not** implemented yet.
+
+> **Note:** This is an early-stage project focusing on the desktop shell infrastructure.
+> Feature development will progress through clearly marked milestones.
 
 ---
 
