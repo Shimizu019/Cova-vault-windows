@@ -1,120 +1,334 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/*
- * Cova Vault design tokens.
- *
- * Dark is the default theme. The light palette lives behind the `html.light`
- * class so the token contract is identical in both themes - Tailwind reads the
- * RGB triplets below and applies its own alpha modifiers.
- */
 @layer base {
   :root {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
     color-scheme: dark;
-
-    /* Surfaces */
-    --cova-bg: #07111f;
-    --cova-surface: #0d1b2a;
-    --cova-elevated: #12263a;
-    --cova-border: #20364d;
-
-    /* Brand */
-    --cova-primary: #2f80ff;
-    --cova-primary-hover: #256fe0;
-    --cova-accent: #3fa9ff;
-    --cova-violet: #8b5cf6;
-
-    /* Type */
-    --cova-text: #f5f9ff;
-    --cova-muted: #a5b8cb;
-    --cova-faint: #8296ab;
-
-    /* RGB triplets - lets Tailwind apply alpha modifiers to any token */
-    --cova-bg-rgb: 7 17 31;
-    --cova-surface-rgb: 13 27 42;
-    --cova-elevated-rgb: 18 38 58;
-    --cova-border-rgb: 32 54 77;
-    --cova-primary-rgb: 47 128 255;
-    --cova-primary-hover-rgb: 37 111 224;
-    --cova-accent-rgb: 63 169 255;
-    --cova-violet-rgb: 139 92 246;
-    --cova-text-rgb: 245 249 255;
-    --cova-muted-rgb: 165 184 203;
-    --cova-faint-rgb: 130 150 171;
-
-    /* The blue -> violet sweep taken from the CovaLogo wordmark. */
-    --cova-gradient: linear-gradient(100deg, #3fa9ff 0%, #8b5cf6 90%);
-
-    --cova-shadow-card: 0 1px 2px rgba(2, 8, 20, 0.35);
-    --cova-shadow-glow: 0 14px 44px -16px rgba(47, 128, 255, 0.45);
+    --cova-bg: #0B0C10;
+    --cova-surface: #12141D;
+    --cova-surface-hover: #181B27;
+    --cova-border: #292D3E;
+    --cova-border-strong: #383E53;
+    --cova-text: #FFFFFF;
+    --cova-text-secondary: #B5BDCE;
+    --cova-text-muted: #929BB1;
+    --cova-primary: #7C3AED;
+    --cova-primary-hover: #8B5CF6;
+    --cova-primary-light: #2A1B5C;
+    --cova-danger: #EF4444;
+    --cova-danger-light: #3F1212;
+    --cova-success: #22C55E;
+    --cova-success-light: #0E2A18;
+    --cova-warning: #F59E0B;
+    --cova-warning-light: #3A2510;
+    --cova-sidebar: #0E1018;
+    --cova-sidebar-border: #1F2232;
+    --cova-input: #12141D;
+    --cova-input-border: #2A2E40;
+    --cova-modal: #12141D;
   }
-
-  /*
-   * Light palette. Structurally identical to `:root` so every consumer keeps
-   * working; dark remains the default because nothing toggles this class yet.
-   */
-  html.light {
-    color-scheme: light;
-
-    --cova-bg: #f5f8fc;
-    --cova-surface: #ffffff;
-    --cova-elevated: #eaf0f7;
-    --cova-border: #d7e0ea;
-
-    --cova-primary: #1f6fe6;
-    --cova-primary-hover: #185ec7;
-    --cova-accent: #175fd0;
-    --cova-violet: #7c3aed;
-
-    --cova-text: #0f1c2e;
-    --cova-muted: #516273;
-    --cova-faint: #55677c;
-
-    --cova-bg-rgb: 245 248 252;
-    --cova-surface-rgb: 255 255 255;
-    --cova-elevated-rgb: 234 240 247;
-    --cova-border-rgb: 215 224 234;
-    --cova-primary-rgb: 31 111 230;
-    --cova-primary-hover-rgb: 24 94 199;
-    --cova-accent-rgb: 23 95 208;
-    --cova-violet-rgb: 124 58 237;
-    --cova-text-rgb: 15 28 46;
-    --cova-muted-rgb: 81 98 115;
-    --cova-faint-rgb: 85 103 124;
-
-    --cova-gradient: linear-gradient(100deg, #1f6fe6 0%, #7c3aed 90%);
-
-    --cova-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
-    --cova-shadow-glow: 0 14px 40px -18px rgba(31, 111, 230, 0.4);
+  html, body, #root { height: 100%; }
+  body { margin: 0; background: var(--cova-bg); color: var(--cova-text); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  * { box-sizing: border-box; }
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid #B59BFF;
+    outline-offset: -2px;
   }
+  button:not(:disabled) { cursor: pointer; }
+  button > svg { flex-shrink: 0; }
+}
 
-  html,
-  body,
-  #root {
-    height: 100%;
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-cova-primary text-white shadow-sm shadow-cova-primary/15 hover:bg-cova-primaryHover hover:shadow-md hover:shadow-cova-primary/20 active:translate-y-px; }
+  .btn-secondary { @apply btn bg-cova-surface border border-cova-border text-cova-text hover:border-cova-borderStrong hover:bg-cova-surfaceHover active:translate-y-px; }
+  .btn-ghost { @apply btn text-cova-textSecondary hover:bg-cova-surfaceHover hover:text-cova-text; }
+  .input { @apply w-full px-3 py-2.5 text-sm bg-cova-input/80 border border-cova-inputBorder rounded-xl text-cova-text placeholder:text-cova-textMuted focus:outline-none focus:border-cova-primary focus:ring-2 focus:ring-cova-primary/15 transition-colors; }
+  .card { @apply bg-gradient-to-br from-cova-surface to-cova-surface/80 rounded-2xl border border-cova-border shadow-sm shadow-black/10; }
+  .sidebar-item { @apply flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-cova-textSecondary rounded-lg hover:bg-cova-surfaceHover hover:text-cova-text transition-colors duration-150; }
+  .sidebar-item-active {
+    @apply text-white shadow-sm hover:text-white;
+    background: linear-gradient(105deg, #7C3AED, #6D32D8);
   }
+  .sidebar-item-active:hover { filter: brightness(1.08); }
+  .vault-nav { --nav-height: clamp(32px, calc((100dvh - 190px) / 16), 42px); }
+  .vault-nav .sidebar-item { height: var(--nav-height); padding-block: 0; }
+  .vault-nav .sidebar-item svg { width: 17px; height: 17px; }
+  .vault-nav .sidebar-item:focus-visible { outline-color: white; }
+  .dashboard {
+    --dashboard-gap: clamp(12px, 2vh, 22px);
+    --panel-padding: clamp(12px, 1.9vh, 20px);
+    display: grid;
+    gap: var(--dashboard-gap);
+    container-type: inline-size;
+  }
+  .dashboard-stats, .dashboard-middle, .dashboard-lower {
+    gap: var(--dashboard-gap);
+    min-width: 0;
+  }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-panel {
+    @apply min-w-0 rounded-xl border border-cova-border;
+    background: linear-gradient(120deg, #161a25, #131520);
+    padding: var(--panel-padding);
+  }
+  .dashboard-panel h2 { @apply text-base font-semibold tracking-tight; }
+  .dashboard-panel h2 a:hover { @apply text-cova-accent; }
+  .dashboard-stats h2 { @apply text-sm font-medium tracking-normal text-cova-textSecondary; }
+  .dashboard-stats strong {
+    @apply my-1.5 block truncate font-semibold leading-tight tracking-tight;
+    font-size: clamp(20px, 2.25cqw, 27px);
+  }
+  .dashboard-stats .dashboard-panel > span {
+    @apply flex items-center gap-1 text-xs;
+  }
+  .dashboard-stats .dashboard-panel > span:not([class]) { @apply text-cova-textMuted; }
+  .dashboard-tile {
+    @apply rounded-lg border border-cova-borderStrong/80 bg-cova-surface/20 transition-colors;
+  }
+  .dashboard-tile:hover, .dashboard-stats a:hover {
+    @apply border-cova-primaryHover/60 bg-cova-primary/5;
+  }
+  @container (min-width: 740px) {
+    .dashboard-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dashboard-middle { grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); }
+    .dashboard-lower { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .dashboard-middle { min-height: clamp(205px, 32vh, 330px); }
+  @media (min-height: 760px) {
+    .dashboard-middle { min-height: clamp(265px, 32vh, 330px); }
+    .dashboard-lower .dashboard-tile { padding-block: 14px; }
+  }
+  @media (max-height: 700px) {
+    .dashboard { --dashboard-gap: 10px; --panel-padding: 11px; }
+    .dashboard-stats strong { margin-block: 4px; }
+    .dashboard-middle .dashboard-tile { padding-block: 5px; }
+    .dashboard-lower .dashboard-tile { padding-block: 8px; }
+  }
+  @media (max-height: 720px) {
+    .vault-nav .sidebar-item { font-size: 13px; }
+  }
+  .length-slider {
+    appearance: none;
+    background: transparent;
+  }
+  .length-slider::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 8px;
+    background: linear-gradient(to right, var(--cova-primary) var(--fill), var(--cova-border) var(--fill));
+  }
+  .length-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--cova-primary);
+  }
+  .length-slider:focus-visible { outline: 2px solid #B59BFF; outline-offset: 3px; }
+  @media (max-height: 540px) {
+    .day-preview > header { padding: 8px 12px; }
+    .day-preview > header h2 { font-size: 13px; }
+    .day-preview .empty-state { padding: 12px; }
+    .day-preview .empty-state p { font-size: 13px; line-height: 1.4; }
+  }
+  .badge { @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full; }
+}
 
-  body {
-    margin: 0;
-    background-color: var(--cova-bg);
-    color: var(--cova-text);
-    font-family:
-      'Segoe UI Variable Text',
-      'Segoe UI Variable',
-      'Segoe UI',
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Helvetica Neue',
-      Arial,
-      sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
+@layer utilities {
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: #1F2232 transparent; }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #1F2232; border-radius: 9999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #2A2E40; }
+  .animate-fade-in { animation: fadeIn 0.15s ease-out; }
+  .animate-scale-in { animation: scaleIn 0.15s ease-out; }
+  .animate-slide-in { animation: slideIn 0.2s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+}
 
-  ::selection {
-    background-color: rgb(var(--cova-primary-rgb) / 0.35);
-  }
+.cova-frame::before,
+.cova-frame::after {
+  position: absolute;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  content: '';
+  pointer-events: none;
+}
+.cova-frame::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid rgba(203, 213, 225, 0.72);
+  border-left: 1px solid rgba(203, 213, 225, 0.72);
+}
+.cova-frame::after {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid rgba(203, 213, 225, 0.72);
+  border-bottom: 1px solid rgba(203, 213, 225, 0.72);
+}
+.unlock-screen::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 28%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(37, 40, 52, 0.16), transparent 72%);
+  content: '';
+  pointer-events: none;
+}
+@media (max-height: 650px) {
+  .unlock-screen { justify-content: flex-start; padding-top: 1rem; padding-bottom: 6rem; }
+  .unlock-content { margin-block: auto; }
+  .unlock-content > div:first-child { margin-bottom: 1rem; }
+  .unlock-content > div:first-child img { height: 2.5rem; }
+}
+
+.boot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.2) 0.6px, transparent 0.8px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 76%);
+  opacity: 0.24;
+}
+.boot-halo {
+  background: radial-gradient(circle, rgba(22, 39, 75, 0.42) 0%, rgba(20, 24, 46, 0.18) 39%, transparent 72%);
+  filter: blur(16px);
+}
+.boot-shield-aura {
+  background: radial-gradient(circle, rgba(48, 125, 255, 0.3), rgba(101, 56, 255, 0.18) 46%, transparent 72%);
+  filter: blur(10px);
+}
+.boot-shield-aura-active {
+  animation: boot-aura 2.8s ease-in-out infinite;
+}
+.boot-shield {
+  filter: drop-shadow(0 0 11px rgba(43, 143, 255, 0.45)) drop-shadow(0 0 24px rgba(124, 58, 237, 0.24));
+}
+.boot-shield-active {
+  animation-name: boot-mark, boot-shield-entry;
+  animation-duration: 2.8s, 1100ms;
+  animation-timing-function: ease-in-out, cubic-bezier(0.18, 0.76, 0.24, 1);
+  animation-iteration-count: infinite, 1;
+  animation-fill-mode: none, both;
+}
+.boot-spinner { animation: boot-spin 1.1s linear infinite; }
+.boot-pulse-dot { animation: boot-dot 1.2s ease-in-out infinite; }
+.boot-progress { box-shadow: 0 0 13px rgba(124, 58, 237, 0.55); }
+.boot-led { display: inline-block; width: 5px; height: 5px; flex: none; border-radius: 9999px; }
+.boot-led-amber { background: #fbbf24; box-shadow: 0 0 9px rgba(251, 191, 36, 0.88); animation: boot-led-pulse 950ms ease-in-out infinite; }
+.boot-led-violet { background: #8b5cf6; box-shadow: 0 0 9px rgba(139, 92, 246, 0.7); animation: boot-led-pulse 1.2s ease-in-out infinite; }
+.boot-led-green { background: #34d399; box-shadow: 0 0 9px rgba(52, 211, 153, 0.8); animation: boot-led-pulse 1.2s ease-in-out infinite; }
+.boot-status-row { animation: boot-row-enter 420ms cubic-bezier(0.2, 0.72, 0.2, 1) both; }
+.boot-wordmark-flash { animation: boot-wordmark-flash 720ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.boot-wordmark-bloom {
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(420px, 92vw);
+  height: 72px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at 44% 50%, rgba(38, 198, 255, 0.7), rgba(66, 123, 255, 0.42) 28%, rgba(134, 56, 255, 0.3) 54%, transparent 74%);
+  filter: blur(17px);
+  opacity: 0;
+  transform: translate(-50%, -50%) scaleX(0.18);
+  animation: boot-wordmark-bloom 720ms ease-out both;
+}
+.boot-light-sweep {
+  z-index: 2;
+  top: 10px;
+  left: calc(50% - 74px);
+  width: 36px;
+  height: 52px;
+  background: linear-gradient(105deg, transparent 15%, rgba(65, 208, 255, 0.05) 28%, rgba(132, 202, 255, 0.92) 48%, rgba(158, 93, 255, 0.48) 63%, transparent 82%);
+  filter: blur(4px);
+  opacity: 0;
+  transform: translateX(-65px) skewX(-18deg);
+  animation: boot-light-sweep 720ms ease-out both;
+}
+.boot-light-sweep-entry { top: 2px; left: calc(50% - 94px); width: 66px; height: 68px; animation-duration: 900ms; }
+.boot-light-sweep-final { top: 7px; left: calc(50% - 100px); width: 74px; height: 54px; animation-duration: 720ms; }
+.boot-loader-panel.boot-panel-ready > div { animation: boot-panel-flash 1.2s ease-out both; }
+.boot-loader-panel.boot-panel-ready::before, .boot-loader-panel.boot-panel-ready::after { animation: boot-corner-flash 1.2s ease-out both; }
+.boot-exit { animation: boot-exit 520ms ease-in both; }
+.boot-enter { animation: boot-enter 420ms cubic-bezier(0.2, 0.72, 0.2, 1) both; }
+.boot-curtain { opacity: 0; pointer-events: none; transition: opacity 560ms ease-in-out; }
+.boot-curtain-visible { opacity: 1; }
+.boot-unlock-content > div:first-child { animation: boot-enter 480ms cubic-bezier(0.2, 0.72, 0.2, 1) 70ms both; }
+.boot-unlock-content > .cova-frame { animation: boot-enter 520ms cubic-bezier(0.2, 0.72, 0.2, 1) 190ms both; }
+@keyframes boot-aura {
+  0%, 100% { opacity: 0.62; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes boot-led-pulse {
+  0%, 100% { opacity: 0.48; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+@keyframes boot-panel-flash {
+  0% { box-shadow: 0 0 0 rgba(104, 80, 255, 0); }
+  38% { box-shadow: 0 0 30px 3px rgba(104, 80, 255, 0.22); }
+  100% { box-shadow: 0 0 9px rgba(104, 80, 255, 0.08); }
+}
+@keyframes boot-corner-flash {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(125, 83, 255, 0)); }
+  45% { filter: drop-shadow(0 0 9px rgba(125, 83, 255, 0.95)) brightness(1.5); }
+}
+@keyframes boot-mark {
+  0%, 100% { filter: drop-shadow(0 0 9px rgba(43, 143, 255, 0.38)) drop-shadow(0 0 19px rgba(124, 58, 237, 0.2)); }
+  50% { filter: drop-shadow(0 0 15px rgba(43, 143, 255, 0.58)) drop-shadow(0 0 27px rgba(124, 58, 237, 0.35)); }
+}
+@keyframes boot-shield-entry {
+  0% { opacity: 0; transform: scale(0.64) translateY(9px); }
+  58% { opacity: 1; transform: scale(1.13) translateY(-3px); }
+  82% { opacity: 1; transform: scale(0.97) translateY(1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes boot-row-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes boot-wordmark-flash {
+  0% { filter: brightness(1) drop-shadow(0 0 0 rgba(67, 150, 255, 0)); transform: scale(0.94); }
+  42% { filter: brightness(1.8) drop-shadow(0 0 16px rgba(67, 150, 255, 0.9)); transform: scale(1.07); }
+  100% { filter: brightness(1.1) drop-shadow(0 0 7px rgba(124, 58, 237, 0.35)); transform: scale(1); }
+}
+@keyframes boot-wordmark-bloom {
+  0% { opacity: 0; transform: translate(-50%, -50%) scaleX(0.18); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scaleX(1.15); }
+}
+@keyframes boot-light-sweep {
+  0% { opacity: 0; transform: translateX(-65px) skewX(-18deg); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(95px) skewX(-18deg); }
+}
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+@keyframes boot-dot {
+  0%, 100% { opacity: 0.42; box-shadow: 0 0 0 rgba(139, 92, 246, 0); }
+  50% { opacity: 1; box-shadow: 0 0 10px rgba(139, 92, 246, 0.8); }
+}
+@keyframes boot-exit {
+  to { opacity: 1; filter: brightness(0); transform: translateY(-3px) scale(1.01); }
+}
+@keyframes boot-enter {
+  from { opacity: 0; filter: blur(3px); transform: translateY(7px) scale(0.99); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+}
+@keyframes boot-reduced-exit {
+  to { opacity: 1; filter: brightness(0); }
+}
+@keyframes boot-reduced-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-scale-in, .animate-slide-in, .animate-fade-in { animation: none; }
+  .boot-shield-aura-active, .boot-spinner, .boot-pulse-dot, .boot-led-amber, .boot-led-violet, .boot-led-green { animation: none; }
+  .boot-shield-active { animation-name: boot-shield-entry; animation-duration: 900ms; animation-timing-function: ease-out; animation-iteration-count: 1; animation-fill-mode: both; }
+  .boot-status-row { animation-duration: 300ms; }
+  .boot-wordmark, .boot-shield-aura, .boot-shield { transition-duration: 600ms; }
+  .boot-exit { animation-name: boot-reduced-exit; animation-duration: 300ms; animation-timing-function: ease-in; animation-fill-mode: both; }
+  .boot-enter { animation-name: boot-reduced-enter; animation-duration: 320ms; animation-timing-function: ease-out; animation-fill-mode: both; }
+  .boot-unlock-content > div:first-child { animation-name: boot-reduced-enter; animation-duration: 300ms; animation-delay: 40ms; animation-timing-function: ease-out; animation-fill-mode: both; }
+  .boot-unlock-content > .cova-frame { animation-name: boot-reduced-enter; animation-duration: 360ms; animation-delay: 110ms; animation-timing-function: ease-out; animation-fill-mode: both; }
+  .boot-curtain { transition-duration: 320ms; }
 }
