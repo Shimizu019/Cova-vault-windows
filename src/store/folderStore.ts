@@ -1,0 +1,4 @@
+import { create } from "zustand";
+export type VaultFolder = { id: string; name: string; createdAt: string; favorite?: boolean };
+type State = { folders: VaultFolder[]; addFolder: (name: string) => void; renameFolder: (id: string, name: string) => void; setFavorite: (id: string, favorite: boolean) => void; removeFolder: (id: string) => void };
+export const useFolderStore = create<State>((set) => ({ folders: [], addFolder: (name) => set((s) => ({ folders: [...s.folders, { id: crypto.randomUUID(), name, createdAt: new Date().toISOString(), favorite: false }] })), renameFolder: (id, name) => set((s) => ({ folders: s.folders.map((folder) => folder.id === id ? { ...folder, name } : folder) })), setFavorite: (id, favorite) => set((s) => ({ folders: s.folders.map((folder) => folder.id === id ? { ...folder, favorite } : folder) })), removeFolder: (id) => set((s) => ({ folders: s.folders.filter((f) => f.id !== id) })) }));
