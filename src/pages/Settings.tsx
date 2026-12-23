@@ -23,7 +23,7 @@ function Toggle({ label, checked, change }: { label: string; checked: boolean; c
 }
 
 function Card({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
-  return <section className="card min-w-0 p-5">
+  return <section className="card min-w-0 p-4 xl:p-5">
     <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">{title}</h2>{action}</div>
     {children}
   </section>;
@@ -41,7 +41,11 @@ function Health({ status, open }: { status: BackupStatus; open: () => void }) {
     <Card title="Backup Health & Status">
       <dl className="mb-4 mt-3 divide-y divide-cova-border">
         {rows.map(([label,value]) => <div key={label} className="flex flex-wrap justify-between gap-2 py-3">
-          <dt className="text-cova-textMuted">{label}</dt><dd>{value}</dd>
+          <dt className="text-cova-textMuted">{label}</dt>
+          <dd className="flex items-center gap-2 tabular-nums">
+            {label === "Auto-backup status" && <span aria-hidden="true" className={`h-2 w-2 rounded-full ${!policy.enabled ? "bg-cova-textMuted" : warning ? "bg-cova-warning" : "bg-cova-success"}`}/>}
+            {value}
+          </dd>
         </div>)}
       </dl>
       {warning && <p role="alert" className="mb-3 text-cova-warning">{warning}</p>}
@@ -67,6 +71,8 @@ export function Settings() {
   const [draft,setDraft] = useState<BackupPolicy>();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
+  const [refreshError, setRefreshError] = useState("");
+  const [retry, setRetry] = useState(0);
   const [dialog,setDialog] = useState<"manual" | "restore" | null>(null);
   const [file,setFile] = useState("");
   const { lock } = useVault();
@@ -78,13 +84,17 @@ export function Settings() {
     async function refresh() {
       try {
         const data = await backups({ action: "status" });
-        if (active) { setStatus(data); setDraft(current => current ?? data.policy); }
-      } catch (e) { if (active) setError(message(e)); }
+        if (active) {
+          setRefreshError("");
+          setStatus(data);
+          setDraft(current => current ?? data.policy);
+        }
+      } catch (e) { if (active) setRefreshError(message(e)); }
     }
     void refresh();
     const timer = window.setInterval(refresh, 30000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [busy,section]);
+  }, [busy, section, retry]);
 
   async function run(task: () => Promise<void>) {
     if (busy) return;
@@ -122,7 +132,11 @@ export function Settings() {
     <header className="flex flex-wrap items-center gap-3">
       <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
       <span className="rounded-full bg-cova-success/10 px-3 py-1 text-xs text-cova-success">{sections[section]}</span>
-      {section === 2 && <button className="btn-primary ml-auto" form="backup-policy" disabled={!draft || busy}>Save Settings</button>}
+      {section === 2 && <div className="ml-auto flex flex-wrap items-center gap-2">
+        {dirty && status && <button type="button" className="btn-secondary" disabled={busy}
+          onClick={() => { setDraft(status.policy); setError(""); }}>Discard changes</button>}
+        <button className="btn-primary" form="backup-policy" disabled={!dirty || busy}>Save Settings</button>
+      </div>}
     </header>
     <nav aria-label="Settings sections" className="flex flex-wrap border-b border-cova-border">
       {sections.map((name,i) => <button key={name} disabled={busy} aria-current={section === i ? "page" : undefined}
@@ -130,17 +144,20 @@ export function Settings() {
         onClick={() => { setSection(i); setError(""); }}>{name}</button>)}
     </nav>
     {error && !dialog && <p role="alert" className="text-cova-danger">{error}</p>}
+    {section === 2 && refreshError && !error && !dialog && <p role="alert" className="text-cova-danger">{refreshError}</p>}
     {section === 0 && <Card title="General"><p className="my-3 text-cova-textMuted">Your profile and appearance are saved in the encrypted vault.</p><Link className="btn-secondary" to="/profile">Profile &amp; Appearance</Link></Card>}
     {section === 1 && <div className="max-w-xl space-y-4"><PasswordForm/><button className="btn-secondary" onClick={lock}><LockKeyhole size={16}/>Lock vault</button></div>}
     {section === 3 && <Link className="btn-secondary" to="/activity">Open activity log</Link>}
     {section === 4 && <Link className="btn-secondary" to="/about">About Cova Vault and release notes</Link>}
-    {section === 2 && (!draft || !status ? error ? <button className="btn-secondary" onClick={() => void run(async () => {
-      const data = await backups({ action: "status" }); setDraft(data.policy); setStatus(data);
-    })}>Retry</button> : <p role="status">Loading backup settings…</p> :
+    {section === 2 && (!draft || !status ? refreshError ? <button className="btn-secondary" onClick={() => {
+      setRefreshError("");
+      setRetry(value => value + 1);
+    }}>Retry</button> : <p role="status">Loading backup settings…</p> :
       <fieldset disabled={busy} className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <form id="backup-policy" onSubmit={event => {
             event.preventDefault();
+            if (!dirty) return;
             void run(async () => {
               await flushVaultSave();
               const data = await backups({ action: "configure", policy: draft });
@@ -178,7 +195,7 @@ export function Settings() {
                 if (selected) { setFile(selected); setDialog("restore"); }
               })}><Upload size={16}/>Restore from Backup File</button>
             </div>
-            {dirty && <p className={hint}>Save settings before creating or restoring a backup.</p>}
+            {dirty && <p className={hint}>Save or discard changes before creating or restoring a backup.</p>}
             <p className="mt-4 flex items-start gap-2 text-cova-textSecondary"><LockKeyhole className="shrink-0" size={16}/>Backups always require the master password used when they were created.</p>
           </Card>
         </div>
