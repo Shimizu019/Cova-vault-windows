@@ -358,3 +358,39 @@ fn unlock_with_correct_password_succeeds() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn create_with_default_password_is_marked_default() {
+    let dir = test_dir();
+    let mut service = test_service(&dir);
+
+    service.create("PASSWORD").unwrap();
+    assert!(service.password_is_default().unwrap());
+
+    service.unlock("PASSWORD").unwrap();
+    service.change_password("PASSWORD", "new-strong-password").unwrap();
+    assert!(!service.password_is_default().unwrap());
+
+    service.lock().unwrap();
+    assert!(service.unlock("PASSWORD").is_err(), "old default should stop working");
+    assert!(service.unlock("new-strong-password").is_ok(), "new password should work");
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn change_password_rejects_wrong_old_password() {
+    let dir = test_dir();
+    let mut service = test_service(&dir);
+
+    service.create("PASSWORD").unwrap();
+    service.unlock("PASSWORD").unwrap();
+
+    let result = service.change_password("wrong-password", "new-strong-password");
+    assert!(matches!(result, Err(StorageError::InvalidPassword)));
+
+    service.lock().unwrap();
+    assert!(service.unlock("PASSWORD").is_ok(), "vault should still use the old password");
+
+    let _ = fs::remove_dir_all(&dir);
+}
