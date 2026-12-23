@@ -41,6 +41,7 @@ use crate::crypto::{
     kdf::KEY_LEN,
 };
 
+pub mod backup;
 mod crash_safe;
 pub use crash_safe::crash_safe_replace;
 
@@ -172,6 +173,7 @@ impl fmt::Debug for ActiveSession {
 /// with any directory path; tests should use a temporary directory.
 #[derive(Debug)]
 pub struct VaultService {
+    backup: backup::Runtime,
     pub(crate) vault_dir: PathBuf,
     session: Option<ActiveSession>,
     /// Set to true when a vault operation (e.g. unlock) detects that the
@@ -184,6 +186,7 @@ impl VaultService {
     /// Create a new service for the given vault directory.
     pub fn new(vault_dir: PathBuf) -> Self {
         Self {
+            backup: backup::Runtime::default(),
             vault_dir,
             session: None,
             corrupted: false,
@@ -325,6 +328,7 @@ impl VaultService {
     /// Lock the vault, zeroizing the active session and releasing sensitive
     /// key material. Persisted encrypted files are left untouched.
     pub fn lock(&mut self) -> Result<(), StorageError> {
+        self.backup = backup::Runtime::default();
         self.session = None;
         Ok(())
     }
