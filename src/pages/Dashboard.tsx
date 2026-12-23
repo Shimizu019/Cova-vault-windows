@@ -1,3 +1,4 @@
+import { smoothPath } from "@/lib/chartPath";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CalendarDays, CheckSquare, FileText, Folder, Goal, KeyRound, Plus, ShieldCheck, Star, Wallet, WalletCards, type LucideIcon } from "lucide-react";
@@ -21,11 +22,12 @@ function formatTime(value?: string) {
   return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
-function shortMoney(value: number) {
-  if (value >= 1_000_000) return `₱${(value / 1_000_000).toFixed(1)}m`;
-  if (value >= 1_000) return `₱${(value / 1_000).toFixed(0)}k`;
-  return `₱${Math.round(value)}`;
-}
+const axisMoney = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+  notation: "compact",
+  maximumSignificantDigits: 3,
+});
 
 function activityCategory(type: ActivityItem["type"]) {
   const categories: Record<ActivityItem["type"], { label: string; className: string }> = {
@@ -37,16 +39,6 @@ function activityCategory(type: ActivityItem["type"]) {
     calendar: { label: "Calendar", className: "bg-cova-primary/15 text-cova-accent" },
   };
   return categories[type];
-}
-
-function smoothPath(points: Array<{ x: number; y: number }>) {
-  if (!points.length) return "";
-  return points.reduce((path, point, index) => {
-    if (index === 0) return `M${point.x},${point.y}`;
-    const previous = points[index - 1];
-    const middle = (previous.x + point.x) / 2;
-    return `${path} Q${previous.x},${previous.y} ${middle},${(previous.y + point.y) / 2} T${point.x},${point.y}`;
-  }, "");
 }
 
 function DashboardTrend({ transactions, entries }: { transactions: WalletTransaction[]; entries: Array<{ amount: number; date: string }> }) {
@@ -70,23 +62,27 @@ function DashboardTrend({ transactions, entries }: { transactions: WalletTransac
   const width = 760;
   const height = 330;
   const left = 58;
-  const right = 18;
-  const top = 20;
+  const right = 26;
+  const top = 30;
   const bottom = 38;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const maximum = Math.max(1, ...points.flatMap((point) => [point.income, point.savings]));
-  const yMax = maximum * 1.15;
+  const rawStep = maximum / 4;
+  const unit = 10 ** Math.floor(Math.log10(rawStep));
+  const step = Math.ceil(rawStep / unit) * unit;
+  const yMax = step * 4;
   const coordinates = points.map((point, index) => ({
     ...point,
     x: left + (index / (points.length - 1)) * plotWidth,
     incomeY: top + plotHeight - (point.income / yMax) * plotHeight,
     savingsY: top + plotHeight - (point.savings / yMax) * plotHeight,
   }));
+  const lastPoint = coordinates.at(-1);
   const incomePath = smoothPath(coordinates.map((point) => ({ x: point.x, y: point.incomeY })));
   const savingsPath = smoothPath(coordinates.map((point) => ({ x: point.x, y: point.savingsY })));
   const baseline = top + plotHeight;
-  const areaFor = (path: string) => `${path} L${coordinates.at(-1)?.x},${baseline} L${coordinates[0].x},${baseline} Z`;
+  const areaFor = (path: string) => `${path} L${lastPoint?.x},${baseline} L${coordinates[0].x},${baseline} Z`;
   const hasData = points.some((point) => point.income > 0 || point.savings > 0);
 
   return <section className="min-w-0 rounded-2xl border border-cova-border bg-gradient-to-br from-cova-surface to-cova-surface/75 p-5 shadow-sm sm:p-6 xl:p-7">
@@ -94,12 +90,31 @@ function DashboardTrend({ transactions, entries }: { transactions: WalletTransac
       <div><h2 className="text-lg font-semibold tracking-tight text-cova-text">Cash flow &amp; savings trend</h2><p className="mt-1 text-sm text-cova-textMuted">Last six months · wallet income and savings contributions</p></div>
       <div className="flex items-center gap-4 pt-1 text-xs text-cova-textSecondary"><span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-cova-success"/>Income</span><span className="inline-flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-full bg-cova-primary"/>Savings</span></div>
     </div>
-    {hasData ? <svg className="mt-5 h-[300px] w-full overflow-visible sm:h-[330px]" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Monthly wallet income and savings contributions for the last six months">
+    {hasData ? <svg className="mt-5 block h-auto w-full overflow-visible" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Monthly wallet income and savings contributions for the last six months">
       <defs><linearGradient id="dashboard-income-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#10b981" stopOpacity=".24"/><stop offset="100%" stopColor="#10b981" stopOpacity="0"/></linearGradient><linearGradient id="dashboard-savings-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#8b5cf6" stopOpacity=".2"/><stop offset="100%" stopColor="#8b5cf6" stopOpacity="0"/></linearGradient></defs>
-      {[0, 0.25, 0.5, 0.75, 1].map((fraction) => { const y = top + plotHeight * fraction; return <g key={fraction}><line x1={left} x2={width - right} y1={y} y2={y} stroke="rgba(148,163,184,.15)" strokeDasharray="5 6"/><text x={left - 10} y={y + 4} textAnchor="end" fill="#8a91a2" fontSize="12">{shortMoney(yMax * (1 - fraction))}</text></g>; })}
-      <path d={areaFor(incomePath)} fill="url(#dashboard-income-area)"/><path d={areaFor(savingsPath)} fill="url(#dashboard-savings-area)"/>
-      <path d={incomePath} fill="none" stroke="#10b981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d={savingsPath} fill="none" stroke="#8b5cf6" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
-      {coordinates.map((point) => <g key={point.label}><text x={point.x} y={height - 10} textAnchor="middle" fill="#8a91a2" fontSize="12">{point.label}</text>{point.income > 0 && <circle cx={point.x} cy={point.incomeY} r="5" fill="#10b981" stroke="#12141d" strokeWidth="2"><title>{point.label}: wallet income {formatPHP(point.income)}</title></circle>}{point.savings > 0 && <circle cx={point.x} cy={point.savingsY} r="5" fill="#8b5cf6" stroke="#12141d" strokeWidth="2"><title>{point.label}: savings contributions {formatPHP(point.savings)}</title></circle>}</g>)}
+      {[0, 0.25, 0.5, 0.75, 1].map((fraction) => { const y = top + plotHeight * fraction; return <g key={fraction}><line x1={left} x2={width - right} y1={y} y2={y} stroke="rgba(148,163,184,.15)" strokeDasharray="5 6"/><text x={left - 10} y={y + 4} textAnchor="end" fill="#8a91a2" fontSize="14">{axisMoney.format(yMax * (1 - fraction))}</text></g>; })}
+      {coordinates.map((point) => (
+        <text key={point.label} x={point.x} y={height - 10} textAnchor="middle" fill="#a4acc0" fontSize="14">{point.label}</text>
+      ))}
+      <g className="trend-series">
+        <path d={areaFor(incomePath)} fill="url(#dashboard-income-area)"/><path d={areaFor(savingsPath)} fill="url(#dashboard-savings-area)"/>
+        <path d={incomePath} fill="none" stroke="#10b981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d={savingsPath} fill="none" stroke="#8b5cf6" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
+        {coordinates.map((point) => (
+          <g key={point.label}>
+            <title>{`${point.label} · Income ${formatPHP(point.income)} · Savings ${formatPHP(point.savings)}`}</title>
+            <circle cx={point.x} cy={point.incomeY} r="6" fill="#10b981" stroke="#12141d" strokeWidth="2" />
+            <circle cx={point.x} cy={point.savingsY} r="6" strokeWidth="2"
+              fill={point.income === point.savings ? "#12141d" : "#8b5cf6"}
+              stroke={point.income === point.savings ? "#a4acc0" : "#12141d"} />
+          </g>
+        ))}
+        {lastPoint && Math.max(lastPoint.income, lastPoint.savings) === maximum && (
+          <text x={lastPoint.x} y={Math.min(lastPoint.incomeY, lastPoint.savingsY) - 13}
+            textAnchor="end" fontSize="16" fontWeight="600" fill="#e2e8f0">
+            {formatPHP(maximum)}
+          </text>
+        )}
+      </g>
     </svg> : <div className="flex min-h-[300px] flex-col items-center justify-center px-6 text-center sm:min-h-[330px]"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-cova-border bg-cova-bg text-cova-textMuted"><WalletCards size={23}/></span><p className="mt-4 text-base font-semibold text-cova-text">No trend data yet</p><p className="mt-1 max-w-sm text-sm leading-relaxed text-cova-textMuted">Recorded wallet income and savings contributions will appear here by month.</p></div>}
   </section>;
 }
@@ -171,7 +186,7 @@ export function Dashboard() {
     <div className="grid gap-5 xl:grid-cols-[minmax(0,.95fr)_minmax(0,1.35fr)] xl:gap-6">
       <section className="min-h-[320px] min-w-0 rounded-2xl border border-cova-border bg-gradient-to-br from-cova-surface to-cova-surface/75 p-5 shadow-sm sm:p-6"><div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold tracking-tight text-cova-text">Pinned Favorites</h2><Link to="/favorites" className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-cova-primary hover:text-cova-primaryHover">View all <ArrowRight size={14}/></Link></div>{favorites.length ? <div className="mt-5 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 220px), 1fr))" }}>{favorites.slice(0, 3).map((item) => { const Icon = item.icon; return <Link key={item.id} to={item.href} className="relative flex min-h-[220px] w-full max-w-[240px] min-w-0 flex-col items-start gap-3 rounded-xl border border-cova-borderStrong/80 bg-cova-bg/45 p-4 transition-colors hover:border-cova-primary/40 hover:bg-cova-surfaceHover/60"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cova-border bg-cova-surface text-cova-accent"><Icon size={18}/></span><span className="min-w-0 w-full"><span className="block min-h-10 break-words pr-4 text-sm font-semibold leading-5 text-cova-text">{item.title}</span><span className="mt-1 block truncate text-xs text-cova-textSecondary">{item.detail}</span><span className="mt-2 block text-[11px] text-cova-textMuted">{item.type}</span></span><Star size={14} className="absolute right-4 top-4 text-cova-warning" fill="currentColor"/></Link>; })}</div> : <div className="mt-5"><PanelEmpty icon={Star} title="No pinned items yet" detail="Favorite a credential, note, folder, wallet entry, or savings goal to see it here."/></div>}</section>
 
-      <section className="min-h-[320px] min-w-0 rounded-2xl border border-cova-border bg-gradient-to-br from-cova-surface to-cova-surface/75 p-5 shadow-sm sm:p-6"><h2 className="text-lg font-semibold tracking-tight text-cova-text">Recent Vault Activity</h2>{recentActivities.length ? <div className="mt-4 divide-y divide-cova-border/70">{recentActivities.map((activity) => { const category = activityCategory(activity.type); return <div key={activity.id} className="flex min-h-[78px] items-center gap-4 py-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-cova-text">{activity.detail ? `${activity.detail} · ${activity.title}` : activity.title}</p><p className="mt-1 text-xs text-cova-textMuted">{formatRelativeTime(activity.timestamp)}</p></div><span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-medium ${category.className}`}>{category.label}</span></div>; })}</div> : <div className="mt-5"><PanelEmpty icon={ShieldCheck} title="No activity yet" detail="Vault changes will appear here as you use the app."/></div>}</section>
+      <section className="min-h-[320px] min-w-0 rounded-2xl border border-cova-border bg-gradient-to-br from-cova-surface to-cova-surface/75 p-5 shadow-sm sm:p-6"><h2 className="text-lg font-semibold tracking-tight text-cova-text">Recent Vault Activity</h2>{recentActivities.length ? <div className="mt-4 divide-y divide-cova-border/70">{recentActivities.map((activity) => { const category = activityCategory(activity.type); return <div key={activity.id} className="flex min-h-[78px] items-center gap-4 py-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-cova-text">{activity.detail ? `${activity.detail} · ${activity.title}` : activity.title}</p><p className="mt-1 text-xs text-cova-textMuted">{formatRelativeTime(activity.timestamp)}</p></div><span className={`list-status shrink-0 rounded-full px-3 py-1 text-[11px] font-medium ${category.className}`}>{category.label}</span></div>; })}</div> : <div className="mt-5"><PanelEmpty icon={ShieldCheck} title="No activity yet" detail="Vault changes will appear here as you use the app."/></div>}</section>
     </div>
 
     <Dialog open={quickAddOpen} title="Quick add" description={`Choose what you want to add to your vault, ${user.displayName.split(" ")[0] || "there"}.`} onClose={() => setQuickAddOpen(false)}><div className="grid gap-2 sm:grid-cols-2">{quickItems.map((item) => { const Icon = item.icon; return <button key={item.title} onClick={() => { setQuickAddOpen(false); navigate(item.href); }} className="flex items-center gap-3 rounded-xl border border-cova-border bg-cova-bg/45 p-3 text-left transition-colors hover:border-cova-primary/40 hover:bg-cova-primary/5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-cova-primary/20 bg-cova-primary/10 text-cova-primary"><Icon size={16}/></span><span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-cova-text">{item.title}</span><span className="mt-1 block text-[10px] text-cova-textMuted">{item.description}</span></span><ArrowRight size={13} className="text-cova-textMuted"/></button>; })}</div></Dialog>
