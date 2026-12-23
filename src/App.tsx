@@ -1,7 +1,7 @@
 ﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { HashRouter } from "react-router-dom";
 import { CircleAlert, CircleCheck, LockKeyhole } from "lucide-react";
-import { createVault, getVaultStatus, lockVault, unlockVault } from "./api/vault";
+import { createVault, getVaultStatus, getVaultPasswordStatus, lockVault, unlockVault } from "./api/vault";
 import { VaultSessionContext } from "./context/VaultSessionContext";
 import { AppRoutes } from "./routes/AppRoutes";
 import { CovaFrame } from "./components/CovaFrame";
@@ -22,8 +22,8 @@ function Brand() {
 }
 
 function CreateScreen({ onCreate, loading, error, clearError }: { onCreate: (p: string, c: string) => Promise<void>; loading: boolean; error: string | null; clearError: () => void }) {
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("PASSWORD");
+  const [confirm, setConfirm] = useState("PASSWORD");
   return (
     <div className="boot-enter min-h-screen bg-cova-bg text-cova-text flex items-center justify-center px-6 py-10">
       <div className="w-full max-w-md">
@@ -32,6 +32,9 @@ function CreateScreen({ onCreate, loading, error, clearError }: { onCreate: (p: 
           <div className="mb-6 text-center">
             <h2 className="text-lg font-semibold tracking-[0.18em] text-cova-text">CREATE NEW VAULT</h2>
             <p className="mt-2 text-sm text-cova-textSecondary">Create a master password to encrypt your vault. This password cannot be recovered.</p>
+            <p className="mt-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200/80">
+              First-run default password: <span className="font-mono font-bold tracking-[0.18em]">PASSWORD</span>. You can change it after unlocking.
+            </p>
           </div>
           <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); if (!loading) await onCreate(password, confirm); }}>
             <div className="space-y-1.5">
@@ -52,7 +55,7 @@ function CreateScreen({ onCreate, loading, error, clearError }: { onCreate: (p: 
   );
 }
 
-function UnlockScreen({ onUnlock, loading, error, clearError }: { onUnlock: (p: string) => Promise<void>; loading: boolean; error: string | null; clearError: () => void }) {
+function UnlockScreen({ onUnlock, loading, error, clearError, defaultPassword }: { onUnlock: (p: string) => Promise<void>; loading: boolean; error: string | null; clearError: () => void; defaultPassword: boolean }) {
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   return (
@@ -64,6 +67,15 @@ function UnlockScreen({ onUnlock, loading, error, clearError }: { onUnlock: (p: 
             Coded for privacy. Your credentials remain encrypted, local, and fully under your control.
           </p>
         </div>
+        {defaultPassword && (
+          <div role="alert" className="mb-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2.5 text-center">
+            <p className="font-mono text-[10px] font-semibold tracking-[0.18em] text-amber-300">DEFAULT PASSWORD</p>
+            <p className="mt-1 font-mono text-sm font-bold tracking-[0.2em] text-amber-200">PASSWORD</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-amber-200/70">
+              First-run password. Enter it to unlock, then change it in Settings.
+            </p>
+          </div>
+        )}
         <CovaFrame error={Boolean(error)} className="max-w-md">
           <div className="mb-6 flex items-baseline justify-between gap-2">
             <label htmlFor="master-password" className="font-mono text-[10px] tracking-[0.24em] text-cova-textMuted">MASTER PASSWORD</label>
@@ -171,6 +183,7 @@ export default function App() {
   const [startupReady, setStartupReady] = useState(false);
   const [startupExiting, setStartupExiting] = useState(false);
   const [startupCurtain, setStartupCurtain] = useState(false);
+  const [defaultPassword, setDefaultPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const clearError = useCallback(() => setError(null), []);
 
@@ -187,6 +200,11 @@ export default function App() {
       if (cancelled) return;
       setStartupStatusChecked(true);
       setStartupStatusOkay(result.ok);
+
+      if (result.ok && result.value === "Locked") {
+        const flag = await getVaultPasswordStatus();
+        if (!cancelled) setDefaultPassword(flag.ok && flag.value);
+      }
 
       const minimumSplashTime = 5500;
       const remainingTime = minimumSplashTime - (Date.now() - startedAt);
@@ -316,7 +334,7 @@ export default function App() {
     return <><StartupScreen progress={startupProgress} statusChecked={startupStatusChecked} statusOkay={startupStatusOkay} logoFlash={startupLogoFlash} ready={startupReady} exiting={startupExiting} /><div aria-hidden="true" className={`boot-curtain fixed inset-0 z-[100] bg-black ${startupCurtain ? "boot-curtain-visible" : ""}`} /></>;
   }
   if (screen === "create") return <><CreateScreen onCreate={handleCreate} loading={loading} error={error} clearError={clearError} /><div aria-hidden="true" className={`boot-curtain fixed inset-0 z-[100] bg-black ${startupCurtain ? "boot-curtain-visible" : ""}`} /></>;
-  if (screen === "unlock") return <><UnlockScreen onUnlock={handleUnlock} loading={loading} error={error} clearError={clearError} /><div aria-hidden="true" className={`boot-curtain fixed inset-0 z-[100] bg-black ${startupCurtain ? "boot-curtain-visible" : ""}`} /></>;
+  if (screen === "unlock") return <><UnlockScreen onUnlock={handleUnlock} loading={loading} error={error} clearError={clearError} defaultPassword={defaultPassword} /><div aria-hidden="true" className={`boot-curtain fixed inset-0 z-[100] bg-black ${startupCurtain ? "boot-curtain-visible" : ""}`} /></>;
 
   return (
     <VaultSessionContext.Provider value={{ isUnlocked: true, loading, error, lock: async () => { await handleLock(); }, clearError }}>
