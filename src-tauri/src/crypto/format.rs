@@ -120,6 +120,15 @@ pub struct VaultMeta {
     /// See [`crate::crypto::kdf::compute_password_verifier`] for the exact
     /// construction.
     pub password_verifier: String,
+
+    /// Whether the vault password is still the built-in default (`PASSWORD`).
+    ///
+    /// Non-secret UI hint: the unlock screen shows the default password while
+    /// this is true and hides it once the password has been changed. Existing
+    /// vaults written before this field existed deserialize as `false`, so they
+    /// never show the hint.
+    #[serde(default)]
+    pub is_default_password: bool,
 }
 
 impl VaultMeta {
@@ -137,6 +146,7 @@ impl VaultMeta {
             salt: hex_encode(salt),
             verifier_kdf: KDF_HKDF_SHA256.to_owned(),
             password_verifier: hex_encode(verifier),
+            is_default_password: false,
         }
     }
 
