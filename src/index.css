@@ -337,3 +337,22 @@
   .boot-unlock-content > .cova-frame { animation-name: boot-reduced-enter; animation-duration: 360ms; animation-delay: 110ms; animation-timing-function: ease-out; animation-fill-mode: both; }
   .boot-curtain { transition-duration: 320ms; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trend-series {
+    animation: trend-reveal 550ms ease-out;
+  }
+
+  .trend-series path {
+    transition: d 280ms ease-out;
+  }
+
+  .trend-series circle {
+    transition: cy 280ms ease-out;
+  }
+
+  @keyframes trend-reveal {
+    from { clip-path: inset(-5% 100% -5% -5%); }
+    to { clip-path: inset(-5%); }
+  }
+}
