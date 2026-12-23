@@ -19,7 +19,7 @@ export interface SaveVaultPayload {
 
 export interface VaultPayloadV1 {
   version: 1;
-  settings: { user: { displayName: string; email: string; avatarInitial: string } };
+  settings: { user: import("../store/settingsStore").UserProfile };
   credentials: unknown[];
   notes: unknown[];
   tasks: unknown[];
