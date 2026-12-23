@@ -89,7 +89,16 @@ Local logs belong in `logs/`. Git ignores this folder, `screenshots/`, and gener
 
 ## Limitations
 
-- Encrypted export/import and backup restore are not implemented; the UI reports this instead of simulating a backup.
+- Windows backups use the Cova desktop archive format. Compatibility with mobile archives is unverified.
+
+## Back up and restore a vault
+
+Open **Settings → Backup & Storage**. Choose a folder and save settings before creating a copy. The default is the Backups subfolder of the vault directory. Keep a separate copy on another device if you need protection from drive failure.
+
+- Automatic backups are off by default. Enabling them creates a first copy if none exists. Daily, weekly and monthly intervals run from the latest automatic copy. The app checks at unlock, on window focus and once per minute while unlocked. There is no background Windows service.
+- The optional activity trigger creates a copy after each successful vault save. Retention applies to tracked automatic copies in the current folder. Changing folders starts a new history and leaves existing files alone. The local backups.json file stores the folder, preferences and file receipts outside the encrypted records.
+- **Create Backup Now** verifies your current password. All .cova files are encrypted and require the password in effect at creation, even after a password change. Archives are limited to 256 MB.
+- To restore on another PC, create and unlock a new vault first. Select **Restore from Backup File**, choose your .cova file and enter the current vault password and the original backup password if different. Confirm replacement only if you want to replace all records. A recovery copy is required before replacement. Unlock again with the destination vault's password. Manual and recovery copies are never automatically pruned.
 - The vault payload is version 1. Missing optional fields receive defaults; unknown versions are rejected with a visible unlock error.
 - Full manual Tauri CRUD and restart-persistence smoke testing remains necessary before release.
 
