@@ -1,10 +1,14 @@
 # Cova Vault for Windows
 
 [![License MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/Shimizu019/Cova-vault-windows?style=social)](https://github.com/Shimizu019/Cova-vault-windows/stargazers)
+[![Forks](https://img.shields.io/github/forks/Shimizu019/Cova-vault-windows?style=social)](https://github.com/Shimizu019/Cova-vault-windows/forks)
 [![GitHub issues](https://img.shields.io/github/issues/Shimizu019/Cova-vault-windows)](https://github.com/Shimizu019/Cova-vault-windows/issues)
 [![Pull requests](https://img.shields.io/github/issues-pr/Shimizu019/Cova-vault-windows)](https://github.com/Shimizu019/Cova-vault-windows/pulls)
 
 Cova Vault keeps credentials, notes, tasks, reminders, and personal finances in one encrypted vault on your Windows computer. It uses Tauri 2, Rust, React 19, TypeScript, Vite, and Tailwind CSS.
+
+> **Development build** — Replace any pre-filled password during setup. The default is public and may be shown on the unlock screen.
 
 ## Run the Windows app
 
