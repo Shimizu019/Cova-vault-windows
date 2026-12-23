@@ -6,6 +6,7 @@ import { VaultSessionContext } from "./context/VaultSessionContext";
 import { AppRoutes } from "./routes/AppRoutes";
 import { CovaFrame } from "./components/CovaFrame";
 import { clearVaultStores, disableVaultPersistence, enableVaultPersistence, flushVaultSave, hydrateVaultStores } from "./store/vaultPayload";
+import { checkSchedule } from "./api/backups";
 import { version } from "../package.json";
 
 type Screen = "loading" | "create" | "unlock" | "app";
@@ -186,6 +187,27 @@ export default function App() {
   const [defaultPassword, setDefaultPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const clearError = useCallback(() => setError(null), []);
+  useEffect(() => {
+    if (screen !== "app") return;
+    const warning = "Automatic backup needs attention. Open Settings for details.";
+    let active = true;
+    async function check() {
+      try {
+        await checkSchedule();
+        if (active) setError(current => current === warning ? null : current);
+      } catch {
+        if (active) setError(current => current ?? warning);
+      }
+    }
+    check();
+    const interval = window.setInterval(check, 60_000);
+    window.addEventListener("focus", check);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", check);
+    };
+  }, [screen]);
 
   useEffect(() => {
     let cancelled = false;
